@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { PriceRow } from "./PriceRow";
 import { usePriceStream } from "./usePriceStream";
 
-const SYMBOLS = ["btcusdt", "ethusdt", "solusdt", "bnbusdt", "xrpusdt", "dogeusdt"];
+const SYMBOLS = [
+  "btcusdt",
+  "ethusdt",
+  "solusdt",
+  "bnbusdt",
+  "xrpusdt",
+  "dogeusdt",
+];
 
 const STATUS_TEXT = {
   connecting: "Bağlanıyor",
@@ -17,15 +24,22 @@ export function App() {
   // Toplu çizimin etkisini görmek için: saniyede kaç mesaj geliyor, kaç kez çiziyoruz?
   const renders = useRef(0);
   renders.current += 1;
+  const receivedRef = useRef(received);
+  receivedRef.current = received;
+
   const [stats, setStats] = useState({ msgs: 0, renders: 0 });
-  const last = useRef({ received: 0, renders: 0 });
   useEffect(() => {
+    let last = { received: receivedRef.current, renders: renders.current };
     const id = setInterval(() => {
-      setStats({ msgs: received - last.current.received, renders: renders.current - last.current.renders });
-      last.current = { received, renders: renders.current };
+      const now = { received: receivedRef.current, renders: renders.current };
+      setStats({
+        msgs: now.received - last.received,
+        renders: now.renders - last.renders,
+      });
+      last = now;
     }, 1000);
     return () => clearInterval(id);
-  }, [received]);
+  }, []);
 
   return (
     <main>
@@ -35,7 +49,11 @@ export function App() {
       </header>
       <section className="board">
         {SYMBOLS.map((s) => (
-          <PriceRow key={s} symbol={s.toUpperCase()} state={prices[s.toUpperCase()]} />
+          <PriceRow
+            key={s}
+            symbol={s.toUpperCase()}
+            state={prices[s.toUpperCase()]}
+          />
         ))}
       </section>
       <footer>
