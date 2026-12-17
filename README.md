@@ -1,5 +1,7 @@
 # Live Prices
 
+**Live:** https://live-prices-seven.vercel.app
+
 A real-time crypto price board built with React, TypeScript and Vite. It streams trades for six coins from Binance's public WebSocket API and flashes each price green or red as it moves.
 
 I built it to learn how to keep a real-time UI correct and fast: the hard part of WebSockets is not opening the connection, it is what happens when the network misbehaves or the market gets busy.
